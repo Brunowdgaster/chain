@@ -77,10 +77,23 @@ jobs:
         #     execução foi cancelada à mão para não ocupar um runner até o
         #     limite de seis horas.
         #
-        # Medido localmente: ~88 ms por sequência mais ~20 s de custo fixo. O
-        # runner é cerca de quatro vezes mais lento, então 400 sequências
-        # custam ~2,5 min nele — com folga de dez vezes para o limite de 30
-        # minutos do job.
+        # E uma estimativa minha que o próprio CI refutou.
+        #
+        # Eu havia escrito que o runner é "cerca de quatro vezes mais lento"
+        # que esta máquina, e que 400 sequências custariam ~2,5 min nele.
+        #
+        # **Medido no runner: 13 segundos.** O log mostra 100/400 a 200/400 em
+        # ~6 s, e as 400 completas em 13 s — o runner é mais RÁPIDO que esta
+        # máquina para este trabalho.
+        #
+        # Então as duas falhas de 2000 sequências não eram de tempo: pelo
+        # ritmo medido, 2000 custariam ~65 s. O que aconteceu nelas foi outra
+        # coisa, e eu não sei o quê — o que está dito no README sem invenção
+        # de causa.
+        #
+        # 400 fica como está: há folga de ordens de grandeza, e aumentar o
+        # número não compraria confiança enquanto a causa das duas falhas
+        # anteriores for desconhecida.
         #
         # O fuzzing longo continua disponível, e está no README:
         #

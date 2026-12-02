@@ -28,8 +28,14 @@ bash prepara.sh      # venv + compiladores (uma vez; baixa o solc)
 > `timeout-minutes: 30`.
 >
 > Um timeout que não é respeitado indica runner que perdeu conexão sem
-> reportar. O CI roda **400 sequências** (~2,5 min no runner, dez vezes de
-> folga), e o número maior fica aqui, para quem quiser rodar localmente.
+> reportar. O CI roda **400 sequências**, e o número maior fica aqui.
+>
+> **E uma estimativa minha que o próprio CI refutou:** eu havia calculado
+> ~2,5 min para as 400, supondo o runner quatro vezes mais lento que esta
+> máquina. O medido foi **13 segundos** — o runner é mais *rápido* aqui. Então
+> as duas falhas de 2000 não eram de tempo: pelo ritmo medido, custariam
+> ~65 s. O que as causou continua desconhecido, e está registrado como
+> desconhecido.
 >
 > A primeira dessas falhas rendeu uma correção real: o laço imprimia **nada**
 > durante doze minutos, porque o Python bloqueia o buffer de stdout quando ele
