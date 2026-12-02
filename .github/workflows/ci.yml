@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cofre:
+    name: cofre (Solidity 0.8.28 + Vyper 0.4, mesma EVM)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: ambiente (vyper, py-solc-x, titanoboa)
+        # Sem venv aqui, de propósito: o runner é descartável, e o Python dele
+        # não é externally-managed. Localmente o venv existe porque o Ubuntu
+        # 26.04 recusa `pip install` no Python do sistema (PEP 668) — e recusa
+        # com razão.
+        #
+        # O `verifica.sh` procura `.venv/bin/python3`, então o CI cria um venv
+        # mesmo assim: ter dois caminhos de execução seria ter um que nunca é
+        # testado.
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q --disable-pip-version-check \
+            vyper py-solc-x titanoboa
+          .venv/bin/python3 -c 'import vyper; print("vyper", vyper.__version__)'
+
+      - name: o solc, baixado uma vez
+        # Isolado num passo próprio porque é a ÚNICA parte do projeto que
+        # precisa de rede. Uma falha aqui tem nome próprio no log; dentro da
+        # suíte, ela apareceria como "divergiu".
+        run: .venv/bin/python3 python/compila.py --mostrar
+
+      - name: a suite, em modo exigente
+        # P11_EXIGE=1 transforma "pulado" em FALHA. No CI, uma dependência
+        # ausente é defeito do ambiente e não um resultado — sem isso a suíte
+        # passaria verde tendo verificado nada.
+        env:
+          P11_EXIGE: '1'
+        run: ./verifica.sh
+
+      - name: o fuzzing longo, com semente diferente da local
+        # A suíte roda 200 sequências com a semente padrão. Aqui vão 2000 com
+        # outra semente, porque uma semente fixa testa sempre o mesmo caminho
+        # — e o objetivo do fuzzing é justamente sair dele.
+        #
+        # A semente é IMPRESSA pelo script: se este passo achar uma
+        # divergência, o comando para reproduzi-la está no log.
+        run: .venv/bin/python3 python/diferencial.py --fuzz 2000 --semente 99991
