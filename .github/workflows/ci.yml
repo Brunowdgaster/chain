@@ -10,6 +10,17 @@ jobs:
   cofre:
     name: cofre (Solidity 0.8.28 + Vyper 0.4, mesma EVM)
     runs-on: ubuntu-latest
+    # O orcamento de tempo, DECLARADO.
+    #
+    # Medido nesta maquina: ~88 ms por sequencia mais ~20 s de custo fixo
+    # (importar o boa, baixar nada, implantar). O runner e cerca de quatro
+    # vezes mais lento, e 2000 sequencias levaram 12 min 47 s nele.
+    #
+    # Sem este limite, o job herda o padrao de 360 minutos -- e um passo que
+    # trave fica seis horas ocupando um runner antes de qualquer sinal. Com
+    # ele, o estouro aparece como TIMEOUT NOMEADO em vez de "cancelled", que
+    # e uma mensagem que nao diz nada sobre a causa.
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v5

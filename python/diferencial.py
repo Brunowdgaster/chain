@@ -291,7 +291,7 @@ def roda_dirigidos(boa, d_sol, d_vy) -> int:
 
 def roda_fuzz(boa, d_sol, d_vy, n: int, semente: int) -> int:
     print()
-    print(f"fuzzing diferencial: {n} sequências, semente {semente}")
+    print(f"fuzzing diferencial: {n} sequências, semente {semente}", flush=True)
     rng = random.Random(semente)
     falhas = 0
     passos_totais = 0
@@ -328,6 +328,25 @@ def roda_fuzz(boa, d_sol, d_vy, n: int, semente: int) -> int:
         sol, vy = novos(boa, d_sol, d_vy)
         problemas = compara_sequencia(sol, vy, seq)
         passos_totais += len(seq)
+
+        # Sinal de vida a cada 100 sequências, COM `flush`.
+        #
+        # Isto existe por uma medição: no CI, este laço rodou 12 min 47 s e
+        # imprimiu ZERO linhas, porque o Python bloqueia o buffer de stdout
+        # quando ele não é um terminal — e o GitHub Actions captura por cano.
+        # Toda a saída ficava no buffer até o fim.
+        #
+        # A consequência é pior que estética: **um passo longo que não imprime
+        # nada é indistinguível de um passo travado.** Quando ele foi
+        # cancelado, não havia como saber se tinha feito 10 ou 1900
+        # sequências.
+        #
+        # `flush=True` força a escrita. A alternativa seria `python3 -u`, que
+        # resolve do lado de quem chama -- e depender de quem chama é o que
+        # deixou este laço mudo no CI.
+        if (k + 1) % 100 == 0:
+            print(f"         {k + 1}/{n} sequências, {passos_totais} chamadas",
+                  flush=True)
 
         if problemas:
             falhas += 1
