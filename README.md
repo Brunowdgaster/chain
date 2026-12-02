@@ -16,7 +16,26 @@ Projeto 11 de 14 de um portfólio poliglota — índice em
 bash prepara.sh      # venv + compiladores (uma vez; baixa o solc)
 ./verifica.sh        # a suíte completa
 ./verifica.sh --rapido
+
+# e o fuzzing longo, que o CI NÃO roda:
+.venv/bin/python3 python/diferencial.py --fuzz 5000 --semente 12345
 ```
+
+> O fuzzing longo fica fora do CI por medição, não por preguiça. Com 2000
+> sequências, duas execuções no runner do GitHub não completaram: a primeira
+> terminou como `cancelled` após 802 s com zero linhas de saída, e a segunda
+> ficou **3 h 24 min** com um runner atribuído, apesar de o job declarar
+> `timeout-minutes: 30`.
+>
+> Um timeout que não é respeitado indica runner que perdeu conexão sem
+> reportar. O CI roda **400 sequências** (~2,5 min no runner, dez vezes de
+> folga), e o número maior fica aqui, para quem quiser rodar localmente.
+>
+> A primeira dessas falhas rendeu uma correção real: o laço imprimia **nada**
+> durante doze minutos, porque o Python bloqueia o buffer de stdout quando ele
+> não é um terminal. Um passo longo que não imprime nada é indistinguível de um
+> passo travado — agora há um sinal de vida a cada 100 sequências, com `flush`
+> explícito.
 
 Nada aqui depende de uma rede, de um nó ou de uma carteira. A EVM é a do
 `py-evm`, embutida pelo `titanoboa`, e roda em memória.
