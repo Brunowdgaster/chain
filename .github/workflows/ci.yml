@@ -44,6 +44,22 @@ jobs:
             vyper py-solc-x titanoboa
           .venv/bin/python3 -c 'import vyper; print("vyper", vyper.__version__)'
 
+      # O PARI/GP e a AUTORIDADE da suite: sem ele a secao de aritmetica
+      # exata e PULADA, e o projeto volta a afirmar apenas concordancia entre
+      # Solidity e Vyper. Um pulo silencioso aqui enfraqueceria a afirmacao
+      # central sem que nada mudasse de cor.
+      #
+      # `--no-install-recommends` deixa de fora pari-doc, pari-galdata,
+      # pari-elldata e pari-seadata, que sao tabelas para teoria de numeros e
+      # nao tem uso aqui.
+      - name: PARI/GP (a aritmetica exata)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp
+          gp -q -f --version 2>/dev/null | head -1 || true
+          echo 'print("gp vivo: ", version())' > /tmp/v.gp
+          gp -q -f /tmp/v.gp
+
       - name: o solc, baixado uma vez
         # Isolado num passo próprio porque é a ÚNICA parte do projeto que
         # precisa de rede. Uma falha aqui tem nome próprio no log; dentro da

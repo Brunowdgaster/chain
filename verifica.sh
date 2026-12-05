@@ -73,6 +73,7 @@ if [ ! -x "$PY" ]; then
     pula 'o venv não existe: rode bash prepara.sh'
     pula 'compilação dos dois contratos'
     pula 'comparação diferencial'
+    pula 'contra a aritmética exata (PARI/GP)'
     pula 'laço ilimitado (divergência exigida)'
     pula 'reentrância (divergência exigida)'
 else
@@ -111,6 +112,48 @@ else
     fi
 
     # ------------------------------------------------------------------------
+    # ------------------------------------------------------------------------
+    # Esta secao muda o INSTRUMENTO, e nao acrescenta mais um caso.
+    #
+    # Ate aqui o projeto compara Solidity com Vyper na mesma EVM: forte, e
+    # insuficiente. E CONCORDANCIA, nao correcao -- e as duas emitem as MESMAS
+    # instrucoes SDIV e SMOD, entao um erro de entendimento sobre o que elas
+    # fazem com negativos apareceria identico nas duas, invisivel ao
+    # diferencial.
+    #
+    # O gp/exato.gp nao executa EVM nenhuma: calcula o saldo esperado em
+    # inteiros exatos e ILIMITADOS, a partir da especificacao escrita.
+    secao 'contra a aritmetica exata -- PARI/GP como autoridade'
+
+    if ! command -v gp >/dev/null 2>&1; then
+        pula 'gp ausente (sudo apt-get install --no-install-recommends pari-gp)'
+    else
+        saida=$("$PY" python/contra_exato.py 2>&1); ret=$?
+        if [ $ret -ne 0 ]; then
+            falha 'um ou mais casos divergiram da aritmetica exata'
+            printf '%s
+' "$saida" | sed 's/^/        /' | tail -12
+        else
+            printf '%s
+' "$saida" | grep -E '^  (ok|FALHA)' | sed 's/^/      /'
+            passa 'os dois concordam com a aritmetica exata, e nao apenas entre si'
+        fi
+
+        # A guarda pode falhar? Troca o truncamento por PISO no modelo -- o
+        # erro que qualquer um cometeria usando o operador de divisao inteira
+        # do PARI -- e exige que os casos negativos ACUSEM.
+        saida=$("$PY" python/contra_exato.py --mutante 2>&1); ret=$?
+        if [ $ret -ne 0 ]; then
+            falha 'o mutante de piso passou: a comparacao exata nao mede nada'
+            printf '%s
+' "$saida" | sed 's/^/        /' | tail -8
+        else
+            printf '%s
+' "$saida" | tail -1 | sed 's/^/      /'
+            passa 'o mutante de piso e detectado'
+        fi
+    fi
+
     secao 'o que cada linguagem NÃO deixa escrever (divergência exigida)'
 
     saida=$("$PY" python/laco_ilimitado.py 2>&1); ret=$?
