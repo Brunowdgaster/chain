@@ -1,4 +1,73 @@
 # chain — o mesmo cofre em Solidity e Vyper, comparado na mesma EVM
+
+<!-- APRESENTACAO: gerado por p12-toolbelt/lua/apresenta.lua -->
+
+## Sobre este repositório
+
+Este é **um de catorze repositórios** de um portfólio cuja finalidade é demonstrar
+domínio do **maior número possível de linguagens de programação** — hoje
+**102 linguagens distintas**, e cada uma **verificada por execução**, não
+por aparecer numa lista.
+
+O que isso quer dizer, concretamente: nenhuma linguagem entra na contagem
+por ter um arquivo no repositório. Ela entra quando existe uma suíte que a
+**roda** e compara o resultado com uma referência independente — e quando
+essa suíte passa na integração contínua, numa máquina limpa. São
+**121 de 132** itens feitos no conjunto.
+
+O índice — o plano dos catorze projetos, o ambiente completo e a contagem
+auditável — está em
+**[poliglota](https://github.com/Brunowdgaster/poliglota)**.
+
+### As três linguagens deste projeto
+
+- **PARI/GP**
+- **Solidity**
+- **Vyper**
+
+O plano deste projeto previa **cinco**, e **três** estão feitas. O que falta
+está nomeado no `ROADMAP.md` do índice, com o motivo — e o motivo nunca
+é *"depois eu vejo"*: é hardware que não existe aqui, conta paga, ou
+permissão que o ambiente nega.
+
+### As ferramentas usadas, e por quê
+
+O mesmo cofre em **Solidity e Vyper**, com *fuzzing* diferencial. As duas
+rodam na mesma EVM, então a comparação isola a **linguagem** — e o modelo de
+segurança diferente de cada uma é exatamente o que o `diff` revela.
+
+A ferramenta mais importante é a terceira: **`pari-gp`**, um sistema de
+álgebra computacional, serve de **autoridade aritmética**. Quando Solidity e
+Vyper concordam, podem estar errados juntos — aritmética de ponto fixo com
+divisão truncada é onde contratos perdem dinheiro. O PARI/GP calcula o valor
+**exato**, e não tem como errar do mesmo jeito.
+
+Toda ferramenta instalada para este portfólio está registrada no
+**[AMBIENTE.md](https://github.com/Brunowdgaster/poliglota/blob/main/AMBIENTE.md)**
+do índice — com versão, tamanho em disco, **o comando que a desinstala**
+e o motivo de ela existir. **Nada foi pago**: a regra declarada do
+portfólio é usar apenas o que é gratuito e sem cadastro.
+
+### Como foi desenvolvido
+
+Catorze casos dirigidos e **200 sequências de fuzzing semeado** (2000 na
+CI, com outra semente — porque reusar a semente é testar o mesmo caminho duas
+vezes). E **duas divergências são exigidas**: o Vyper *tem de* recusar laço
+ilimitado, e o cofre sem guarda *tem de* ser drenável. Um verificador que só
+confirma o que já funciona não mede nada.
+
+Este repositório era um esqueleto vazio até 2026-12-01. Três itens do plano
+(Move, Cairo, Rust/Solana) seguem pendentes, e o motivo está declarado: eles
+exigem **executar binários de toolchain baixados**, o que o ambiente de
+desenvolvimento nega por política de permissão — não por custo.
+
+O método é o mesmo nos catorze repositórios: **a afirmação
+vem sempre com o comando que a verifica**. Quando uma ferramenta falta, a
+suíte diz `pulado` em vez de passar em silêncio — e a variável de
+ambiente **`P11_EXIGE=1`** transforma pulo em falha, que é o modo que a
+integração contínua usa. *Verde porque a ferramenta faltou* não é verde.
+
+<!-- FIM APRESENTACAO -->
 
 Dois contratos escritos para a **mesma especificação**, compilados para
 bytecode EVM, e executados **no mesmo estado, em processo**, com as mesmas
