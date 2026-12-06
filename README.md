@@ -4,10 +4,34 @@
 
 ## Sobre este repositório — **P11 de 14**
 
-Este é o **projeto P11 — `chain`**, o décimo primeiro de **catorze** repositórios de um
-portfólio cuja finalidade é demonstrar domínio do **maior número possível
-de linguagens de programação** — hoje **102 linguagens distintas**, e cada
+### O que este projeto faz
+
+**Um programa que guarda dinheiro e não pode ser consertado depois.**
+
+Um *contrato inteligente* é um programa que vive numa blockchain. Ele recebe e
+devolve dinheiro de verdade, e tem uma característica brutal: **depois de
+publicado, não dá para corrigir**. Um erro de arredondamento vira prejuízo
+permanente.
+
+Aqui um "cofre" simples — que aceita depósitos e saques — é escrito **duas
+vezes**, em duas linguagens diferentes com filosofias de segurança opostas, e
+as duas são executadas **no mesmo estado, lado a lado**, com milhares de
+sequências de operações sorteadas.
+
+E há uma **terceira voz**: um sistema de álgebra que calcula o valor
+**exato**. Porque quando as duas versões concordam, elas podem estar erradas
+**juntas** — e aritmética com casas decimais truncadas é exatamente onde
+contratos perdem dinheiro.
+
+### Por que ele existe
+
+Este é o **projeto P11 — `chain`**, o décimo primeiro de **catorze projetos** de um portfólio
+cuja finalidade é demonstrar domínio do **maior número possível de
+linguagens de programação** — hoje **102 linguagens distintas**, e cada
 uma **verificada por execução**, não por aparecer numa lista.
+
+São catorze projetos em **quinze repositórios**: o décimo quinto é o **índice**, que guarda o
+plano, o ambiente e a contagem do conjunto — e não é um projeto.
 
 O que isso quer dizer, concretamente: nenhuma linguagem entra na contagem
 por ter um arquivo no repositório. Ela entra quando existe uma suíte que a
